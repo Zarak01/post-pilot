@@ -7,44 +7,41 @@
 
 The planned stack requires:
 
-- A supported, current Node.js LTS release and npm.
+- Node.js >=22 and npm >=10, as required by the root package manifest.
 - Git and access to the `Zarak01/post-pilot` GitHub repository.
 - PostgreSQL for persistent application data.
 - Redis for BullMQ background jobs.
 - An editor capable of working with JavaScript/React projects.
 - Optional provider credentials when implementing AI generation or a real social platform integration.
 
-The root package manifest currently requires Node.js >=22 and npm >=10. Check the package manifests for declared dependency versions. Do not assume PostgreSQL, Redis, provider credentials or platform approvals are already configured.
+Check the package manifests for declared dependency versions. Do not assume PostgreSQL, Redis, provider credentials or platform approvals are already configured.
 
-## 2. Repository and workspace direction
+## 2. Repository and workspace structure
 
-The intended structure is a JavaScript monorepo. Adapt it to the inspected repository rather than overwriting existing files:
+The repository uses a JavaScript monorepo with npm workspaces. Its current structure includes:
 
 ```text
 post-pilot/
   README.md
-  PROJECT_BRIEF.md
   package.json
   .gitignore
   .env.example
   apps/
     web/          # React + Vite frontend
     api/          # Express REST API
-    worker/       # BullMQ worker process
+    worker/       # BullMQ worker placeholder
   packages/
-    shared/       # Shared validation/types/constants where useful
+    shared/       # Shared platform and status constants
   prisma/
     schema.prisma
-    migrations/
+    migrations/   # Migration files are not yet generated
   docs/
     SYSTEM_ARCHITECTURE.md
     ARCHITECTURE.md
     DEVELOPMENT.md
-    API.md
-    PLATFORM_INTEGRATIONS.md
 ```
 
-The root workspace, app/package directories and initial manifests are present. The listed structure is a mixture of existing files and planned additions; in particular, migrations and some documentation files may not exist yet. Keep the implementation as simple as practical.
+The workspace directories and initial manifests are present. Additional documentation such as `API.md` and `PLATFORM_INTEGRATIONS.md`, migration files and further application modules remain planned. Preserve existing work and keep the implementation as simple as practical.
 
 ## 3. Environment configuration
 
@@ -63,51 +60,58 @@ The repository contains `.env.example` with variable names and safe placeholders
 
 Use strong, independently generated secrets in local/deployed environments. Keep `.env` files ignored by Git. Validate required configuration at process startup and fail clearly when a required service is unavailable. Optional integrations should report an explicit not-configured state rather than preventing unrelated development.
 
-## 4. Planned setup workflow
+## 4. Development setup workflow
 
-The following commands reflect the current root workspace scripts and files. They are setup instructions, not evidence that dependencies have been installed, the database configured, migrations applied or applications run. Review the environment requirements before starting services.
+These commands describe the current workspace setup. They are instructions, not evidence that dependencies have been installed, the database configured, migrations applied or applications run.
 
 ```bash
 # Clone the repository and enter it
 git clone https://github.com/Zarak01/post-pilot.git
 cd post-pilot
 
-# Install dependencies after the root package manifest exists
+# Install workspace dependencies
 npm install
 
 # Create a local environment file from the safe template
 cp .env.example .env
 
-# After Prisma is configured, generate the client
-npx prisma generate
+# Configure DATABASE_URL and a reachable development PostgreSQL instance first
+npm run db:generate
+npm run db:migrate:dev
 
-# After a valid schema and database are configured, apply migrations
-npx prisma migrate dev
-
-# Start the web app, API and worker using scripts defined in package.json
+# Start the frontend and API
 npm run dev
+
+# Start the worker separately when Redis is configured
+npm run dev:worker
 ```
+
+The Prisma schema exists, but migration files have not been generated and the Prisma client/database setup have not been verified. The migration command requires a valid development database configuration. The worker entry point is currently a placeholder; starting it does not process publishing jobs. The root `dev` script starts the web app and API, not the worker.
 
 Do not run database migrations against production from a local development workflow. Use reviewed deployment migrations and a backup/rollback plan.
 
-## 5. Planned development scripts
+## 5. Current development scripts
 
-The root scripts should eventually provide clear commands for the web client, API and worker, for example:
+The root `package.json` currently declares these scripts:
 
-- `npm run dev` — start the local development processes.
-- `npm run dev:web` — start the Vite frontend.
-- `npm run dev:api` — start the Express API.
-- `npm run dev:worker` — start the BullMQ worker.
-- `npm run build` — build production frontend and other required packages.
-- `npm run lint` — run configured lint checks.
-- `npm run format:check` — check formatting.
-- `npm test` — run the configured test suites.
+- `npm run dev` — start the Vite frontend and Express API together.
+- `npm run dev:web` — start the Vite frontend only.
+- `npm run dev:api` — start the Express API only.
+- `npm run dev:worker` — start the worker placeholder.
+- `npm run build` — run available workspace build scripts; the web workspace currently provides the Vite build script.
+- `npm run lint` — invoke workspace lint scripts when present. No workspace lint scripts are currently configured.
+- `npm run test` — invoke workspace test scripts when present. No workspace test scripts are currently configured.
+- `npm run format:check` — run the root Prettier check.
+- `npm run db:generate` — generate the Prisma client.
+- `npm run db:migrate:dev` — run Prisma development migrations.
 
-These script names are proposals until implemented in `package.json`. Document actual commands and package scripts when they exist; do not report planned commands as executed.
+The root lint and test commands use `--if-present`, so they can finish without running checks when no workspace scripts exist. A declared command is not proof that it has been executed successfully. No installation, build, lint, test, migration or runtime verification is claimed by this guide.
 
 ## 6. Database and migrations
 
-Prisma schema changes should be deliberate and reviewed. Define user ownership, foreign keys, indexes, uniqueness constraints and deletion behavior before relying on the models in application code. Use migrations to evolve PostgreSQL; do not rely on an untracked manual database change. Test migrations against a disposable development/test database before production use.
+The repository contains `prisma/schema.prisma` with the initial data models. Schema changes should be deliberate and reviewed. Define user ownership, foreign keys, indexes, uniqueness constraints and deletion behavior before relying on the models in application code. Use migrations to evolve PostgreSQL; do not rely on an untracked manual database change. Test migrations against a disposable development/test database before production use.
+
+Migration files have not yet been generated, and database connectivity has not been verified. Generate and review migrations only after configuring a development database.
 
 The database is authoritative for posts, destination states, schedules and publication history. Redis/BullMQ transports background work; it must not become the only record of a scheduled post or its outcome.
 
@@ -174,8 +178,8 @@ Do not publish a deployment claim until the deployed URL, health checks, databas
 
 ## 11. Phase checklist
 
-- [ ] Phase 0 — Repository inspected; architecture and development documentation agree; README provides the project entry point.
-- [ ] Phase 1 — Foundation, workspace scripts, environment template, lint/test setup, Prisma/PostgreSQL connection and health endpoints.
+- [x] Phase 0 — Repository inspected; initial architecture and development documentation created; README provides the project entry point.
+- [ ] Phase 1 — Foundation in progress. Workspace structure, manifests, environment template, initial frontend shell, API process-level health endpoint, worker placeholder and Prisma schema are present. Dependency installation, database connection, migrations, lint/test configuration, builds and runtime checks remain unverified or incomplete.
 - [ ] Phase 2 — Authentication, secure sessions, user-scoped schema and core CRUD APIs.
 - [ ] Phase 3 — Dashboard, content library/editor, variants, previews and configured AI generation.
 - [ ] Phase 4 — Database-backed calendar, BullMQ/Redis worker, destination state machine, retries, cancellation and history.
