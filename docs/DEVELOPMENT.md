@@ -44,7 +44,7 @@ post-pilot/
     PLATFORM_INTEGRATIONS.md
 ```
 
-This is a target structure, not a report of files already present. Keep the first implementation as simple as practical; do not add workspace complexity without a concrete need.
+The root workspace, app/package directories and initial manifests are present. The listed structure is a mixture of existing files and planned additions; in particular, migrations and some documentation files may not exist yet. Keep the implementation as simple as practical.
 
 ## 3. Environment configuration
 
