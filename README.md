@@ -6,7 +6,7 @@ PostPilot is planned as a centralized workspace for creating and adapting social
 
 ## Project status
 
-**Current phase: Phase 0 — documentation and architecture readiness.** The repository is being prepared for implementation. A documented feature or proposed integration is not evidence that it has been implemented or verified. No live social connection, AI generation, scheduled publishing, build, test or deployment is claimed at this stage.
+**Current phase: Phase 1 — foundation in progress.** The repository now contains the initial React/Vite frontend shell, Express API health endpoint, worker placeholder, shared platform/status constants, Prisma schema, environment template and workspace structure. Dependencies and database commands are declared, but installation, Prisma client generation, migrations, database/Redis connectivity, builds and tests have not been verified. No live social connection, AI generation, scheduled publishing or deployment is claimed.
 
 ## Product direction
 
