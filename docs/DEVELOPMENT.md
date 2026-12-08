@@ -1,6 +1,6 @@
 # PostPilot — Development Guide
 
-**Status:** Planned setup and workflow; commands have not been executed or verified in this repository.  
+**Status:** Initial workspace and manifests are present. Installation, database setup, builds and tests have not been executed or verified.  
 **Project:** AI-Powered Social Media Automation Platform
 
 ## 1. Development prerequisites
