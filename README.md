@@ -31,4 +31,4 @@ The planned stack is React + Vite, JavaScript, Node.js + Express, PostgreSQL + P
 
 ## Development status and contributions
 
-Implementation should proceed incrementally, preserving existing repository work and documenting actual verification. Do not commit secrets. Do not represent mock data, queued jobs or unconfigured integrations as successful live publishing. Planned commands in the development guide must be checked against the actual project scripts once the foundation is implemented.
+Implementation should proceed incrementally, preserving existing repository work and documenting actual verification. Do not commit secrets. Do not represent mock data, queued jobs or unconfigured integrations as successful live publishing. Development commands are documented against the current root package scripts; their execution and runtime behavior remain unverified.
