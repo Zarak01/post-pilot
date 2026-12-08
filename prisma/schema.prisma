@@ -1,0 +1,131 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String          @id @default(cuid())
+  email          String          @unique
+  passwordHash   String
+  timezone       String          @default("UTC")
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  socialAccounts SocialAccount[]
+  posts          Post[]
+  notifications  Notification[]
+  activityLogs   ActivityLog[]
+}
+
+model SocialAccount {
+  id              String       @id @default(cuid())
+  userId          String
+  platform        String
+  platformUserId  String
+  displayName     String?
+  accessTokenEnc  String?
+  refreshTokenEnc String?
+  tokenExpiresAt  DateTime?
+  scopes          String[]     @default([])
+  status          String       @default("CONNECTED")
+  connectedAt     DateTime     @default(now())
+  disconnectedAt  DateTime?
+  updatedAt       DateTime     @updatedAt
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  targets         PostTarget[]
+  @@unique([platform, platformUserId])
+  @@index([userId, platform])
+}
+
+model Post {
+  id          String       @id @default(cuid())
+  userId      String
+  title       String?
+  coreContent String       @db.Text
+  status      String       @default("DRAFT")
+  scheduledAt DateTime?
+  timezone    String       @default("UTC")
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  variants    PostVariant[]
+  targets     PostTarget[]
+  @@index([userId, status])
+  @@index([scheduledAt])
+}
+
+model PostVariant {
+  id        String       @id @default(cuid())
+  postId    String
+  platform  String
+  content   String       @db.Text
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  post      Post         @relation(fields: [postId], references: [id], onDelete: Cascade)
+  targets   PostTarget[]
+  @@unique([postId, platform])
+}
+
+model PostTarget {
+  id              String           @id @default(cuid())
+  postId          String
+  variantId       String?
+  socialAccountId String
+  status          String           @default("DRAFT")
+  scheduledAt     DateTime?
+  publishedAt     DateTime?
+  externalPostId  String?
+  lastError       String?          @db.Text
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  post            Post             @relation(fields: [postId], references: [id], onDelete: Cascade)
+  variant         PostVariant?     @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  socialAccount   SocialAccount    @relation(fields: [socialAccountId], references: [id], onDelete: Restrict)
+  attempts        PublishAttempt[]
+  @@unique([postId, socialAccountId])
+  @@index([status, scheduledAt])
+  @@index([socialAccountId])
+}
+
+model PublishAttempt {
+  id             String     @id @default(cuid())
+  targetId       String
+  attemptNumber  Int
+  status         String
+  startedAt      DateTime   @default(now())
+  finishedAt     DateTime?
+  externalPostId String?
+  errorCode      String?
+  errorMessage   String?    @db.Text
+  target         PostTarget @relation(fields: [targetId], references: [id], onDelete: Cascade)
+  @@unique([targetId, attemptNumber])
+  @@index([targetId, startedAt])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String
+  title     String
+  message   String   @db.Text
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, readAt, createdAt])
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  userId    String
+  action    String
+  entity    String
+  entityId  String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, createdAt])
+  @@index([entity, entityId])
+}
