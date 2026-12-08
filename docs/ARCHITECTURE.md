@@ -46,8 +46,7 @@ The frontend, API and worker have separate runtime responsibilities. Secrets and
 - **Post:** shared content idea and common metadata.
 - **PostVariant:** platform-specific content derived from or associated with a post.
 - **PostTarget:** associates a variant with a destination account and tracks its independent schedule and status.
-- **PublishJob:** records durable work associated with a target.
-- **PublishAttempt:** records each external attempt, outcome, timestamps and safe diagnostic information.
+- **PublishAttempt:** records each external attempt, outcome, timestamps and safe diagnostic information. BullMQ jobs reference `PostTarget` records; the queue is not represented by a separate Prisma `PublishJob` model.
 - **Notification:** records user-facing events.
 - **ActivityLog:** records relevant actions without storing secrets.
 
