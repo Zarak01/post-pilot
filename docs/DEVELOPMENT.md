@@ -48,7 +48,7 @@ The root workspace, app/package directories and initial manifests are present. T
 
 ## 3. Environment configuration
 
-Create `.env.example` containing variable names and safe placeholders only. Never place real credentials in the repository. Expected configuration categories include:
+The repository contains `.env.example` with variable names and safe placeholders. Never place real credentials in the repository. Expected configuration categories include:
 
 | Category | Purpose |
 |---|---|
