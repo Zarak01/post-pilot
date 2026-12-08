@@ -26,7 +26,7 @@ The planned stack is React + Vite, JavaScript, Node.js + Express, PostgreSQL + P
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md) — current implementation direction, components, data model, publishing lifecycle, security and deployment topology.
-- [Development guide](docs/DEVELOPMENT.md) — planned prerequisites, environment configuration, setup workflow, testing and phase checklist.
+- [Development guide](docs/DEVELOPMENT.md) — current workspace prerequisites, environment configuration, setup workflow, testing strategy and phase checklist.
 - [Earlier system architecture proposal](docs/SYSTEM_ARCHITECTURE.md) — retained as a historical proposal; consult `ARCHITECTURE.md` for current decisions.
 
 ## Development status and contributions
