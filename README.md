@@ -1,1 +1,34 @@
-# post-pilot
+# PostPilot
+
+**AI-Powered Social Media Automation Platform**
+
+PostPilot is planned as a centralized workspace for creating and adapting social media content, organizing drafts, scheduling posts and publishing to authorized social accounts through official platform APIs.
+
+## Project status
+
+**Current phase: Phase 0 — documentation and architecture readiness.** The repository is being prepared for implementation. A documented feature or proposed integration is not evidence that it has been implemented or verified. No live social connection, AI generation, scheduled publishing, build, test or deployment is claimed at this stage.
+
+## Product direction
+
+- Create content manually or generate draft suggestions with a configured AI provider.
+- Adapt a shared idea into platform-specific content variations.
+- Organize drafts and review destination previews.
+- Connect eligible social accounts through official authorization flows.
+- Schedule destination-specific posts for server-side background publishing.
+- Track publishing attempts, confirmed outcomes and recoverable failures.
+
+Initial platform targets: LinkedIn, Instagram, Facebook and X. Real integrations will be implemented and verified sequentially, subject to current API capabilities, account eligibility, credentials and platform approvals. AI-generated content remains a draft until the user explicitly reviews and schedules it.
+
+## Architecture direction
+
+The planned stack is React + Vite, JavaScript, Node.js + Express, PostgreSQL + Prisma, BullMQ + Redis, an AI provider adapter and official social platform adapters. The web client, API and background worker have separate responsibilities. See the architecture document for system boundaries and data flow.
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md) — current implementation direction, components, data model, publishing lifecycle, security and deployment topology.
+- [Development guide](docs/DEVELOPMENT.md) — planned prerequisites, environment configuration, setup workflow, testing and phase checklist.
+- [Earlier system architecture proposal](docs/SYSTEM_ARCHITECTURE.md) — retained as a historical proposal; consult `ARCHITECTURE.md` for current decisions.
+
+## Development status and contributions
+
+Implementation should proceed incrementally, preserving existing repository work and documenting actual verification. Do not commit secrets. Do not represent mock data, queued jobs or unconfigured integrations as successful live publishing. Planned commands in the development guide must be checked against the actual project scripts once the foundation is implemented.
