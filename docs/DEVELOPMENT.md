@@ -14,7 +14,7 @@ The planned stack requires:
 - An editor capable of working with JavaScript/React projects.
 - Optional provider credentials when implementing AI generation or a real social platform integration.
 
-Exact minimum versions will be pinned when the foundation and dependency manifests are created. Do not assume PostgreSQL, Redis, provider credentials or platform approvals are already configured.
+The root package manifest currently requires Node.js >=22 and npm >=10. Check the package manifests for declared dependency versions. Do not assume PostgreSQL, Redis, provider credentials or platform approvals are already configured.
 
 ## 2. Repository and workspace direction
 
