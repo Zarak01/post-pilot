@@ -65,7 +65,7 @@ Use strong, independently generated secrets in local/deployed environments. Keep
 
 ## 4. Planned setup workflow
 
-The following commands are illustrative planned commands. They are not evidence that a package manifest, workspace, application or database has been created. Adjust them to the actual scripts and package manager once Phase 1 is implemented.
+The following commands reflect the current root workspace scripts and files. They are setup instructions, not evidence that dependencies have been installed, the database configured, migrations applied or applications run. Review the environment requirements before starting services.
 
 ```bash
 # Clone the repository and enter it
