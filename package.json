@@ -8,7 +8,7 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "concurrently -k -n web,api,worker \"npm:dev --workspace @postpilot/web\" \"npm:dev --workspace @postpilot/api\" \"npm:dev --workspace @postpilot/worker\"",
+    "dev": "concurrently -k -n web,api \"npm:dev --workspace @postpilot/web\" \"npm:dev --workspace @postpilot/api\"",
     "dev:web": "npm run dev --workspace @postpilot/web",
     "dev:api": "npm run dev --workspace @postpilot/api",
     "dev:worker": "npm run dev --workspace @postpilot/worker",
