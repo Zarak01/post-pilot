@@ -2,7 +2,7 @@
 
 **AI-Powered Social Media Automation Platform**
 
-PostPilot is planned as a centralized workspace for creating and adapting social media content, organizing drafts, scheduling posts and publishing to authorized social accounts through official platform APIs.
+PostPilot is being built as a centralized workspace for creating and adapting social media content, organizing drafts, scheduling posts and publishing to authorized social accounts through official platform APIs.
 
 ## Project status
 
