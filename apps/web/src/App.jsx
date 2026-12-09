@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 const KEY = 'postpilot.drafts.v1';
 const PLATFORMS = [{ id: 'linkedin', name: 'LinkedIn', mark: 'in' }, { id: 'instagram', name: 'Instagram', mark: '◎' }, { id: 'facebook', name: 'Facebook', mark: 'f' }, { id: 'x', name: 'X', mark: '𝕏' }];
