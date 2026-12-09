@@ -9,7 +9,7 @@ const router = express.Router();
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30;
 const passwordOptions = { type: argon2.argon2id, memoryCost: 19456, timeCost: 2, parallelism: 1 };
 const resetLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 3, standardHeaders: 'draft-8', legacyHeaders: false });
-const resetLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 3, standardHeaders: 'draft-8', legacyHeaders: false });
+
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
@@ -98,66 +98,6 @@ router.post('/forgot-password', resetLimiter, async (request, response, next) =>
         method: 'POST',
         headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
         body: JSON.stringify({ from: process.env.EMAIL_FROM, to: [user.email], subject: 'Reset your PostPilot password', html: '<p>We received a request to reset your PostPilot password.</p><p><a href="' + resetUrl.toString() + '">Reset your password</a></p><p>This link expires in 30 minutes. If you did not request this, you can ignore this email.</p>' })
-      });
-      if (!mail.ok) {
-        await prisma.passwordResetToken.deleteMany({ where: { tokenHash } });
-        throw new Error('Password recovery email could not be sent.');
-      }
-    }
-    return response.json({ message: 'If an account exists for that email, a password reset link will be sent.' });
-  } catch (error) { return next(error); }
-});
-
-router.post('/reset-password', resetLimiter, async (request, response, next) => {
-  try {
-    const token = typeof request.body?.token === 'string' ? request.body.token : '';
-    const password = request.body?.password;
-    if (token.length < 32 || token.length > 128 || typeof password !== 'string' || password.length < 12 || password.length > 128) {
-      return response.status(400).json({ error: { code: 'INVALID_INPUT', message: 'Use a valid reset link and a password between 12 and 128 characters.' } });
-    }
-    const tokenHash = createHash('sha256').update(token).digest('hex');
-    const record = await prisma.passwordResetToken.findUnique({ where: { tokenHash } });
-    if (!record || record.expiresAt <= new Date()) {
-      if (record) await prisma.passwordResetToken.delete({ where: { id: record.id } });
-      return response.status(400).json({ error: { code: 'INVALID_RESET_TOKEN', message: 'This password reset link is invalid or has expired. Request a new one.' } });
-    }
-    const passwordHash = await argon2.hash(password, passwordOptions);
-    await prisma.$transaction([
-      prisma.user.update({ where: { id: record.userId }, data: { passwordHash } }),
-      prisma.passwordResetToken.deleteMany({ where: { userId: record.userId } }),
-      prisma.session.deleteMany({ where: { userId: record.userId } })
-    ]);
-    return response.json({ message: 'Password updated. Please sign in with your new password.' });
-  } catch (error) { return next(error); }
-});
-
-
-router.post('/forgot-password', resetLimiter, async (request, response, next) => {
-  try {
-    const email = typeof request.body?.email === 'string' ? request.body.email.trim().toLowerCase() : '';
-    if (!validEmail(email)) return response.status(400).json({ error: { code: 'INVALID_INPUT', message: 'Enter a valid email address.' } });
-    if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM || !process.env.WEB_URL) {
-      return response.status(503).json({ error: { code: 'EMAIL_NOT_CONFIGURED', message: 'Password recovery email is not configured yet. Please try again later.' } });
-    }
-    const user = await prisma.user.findUnique({ where: { email } });
-    if (user) {
-      const rawToken = randomBytes(32).toString('base64url');
-      const tokenHash = createHash('sha256').update(rawToken).digest('hex');
-      await prisma.passwordResetToken.deleteMany({ where: { userId: user.id } });
-      await prisma.passwordResetToken.create({
-        data: { userId: user.id, tokenHash, expiresAt: new Date(Date.now() + 30 * 60 * 1000) }
-      });
-      const resetUrl = new URL('/', process.env.WEB_URL);
-      resetUrl.searchParams.set('resetToken', rawToken);
-      const mail = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          from: process.env.EMAIL_FROM,
-          to: [user.email],
-          subject: 'Reset your PostPilot password',
-          html: '<p>We received a request to reset your PostPilot password.</p><p><a href="' + resetUrl.toString() + '">Reset your password</a></p><p>This link expires in 30 minutes. If you did not request this, you can ignore this email.</p>'
-        })
       });
       if (!mail.ok) {
         await prisma.passwordResetToken.deleteMany({ where: { tokenHash } });
