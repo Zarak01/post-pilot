@@ -158,7 +158,7 @@ export default function App() {
       {authError && <p role="alert" style={{ color: '#ff9c9c' }}>{authError}</p>}{authNotice && <p role="status" style={{ color: '#a8d9b5' }}>{authNotice}</p>}
       <button disabled={authBusy} type="submit" style={{ width: '100%', marginTop: 22, padding: 14, border: 0, borderRadius: 9, background: '#7898e8', color: '#081124', fontWeight: 700 }}>{authBusy ? 'Please wait…' : authMode === 'login' ? 'Sign in' : authMode === 'register' ? 'Create account' : authMode === 'forgot' ? 'Send reset link' : 'Update password'}</button>
       {authMode === 'login' && <button type="button" onClick={() => { setAuthMode('forgot'); setAuthError(''); }} style={{ width: '100%', marginTop: 12, padding: 8, border: 0, background: 'transparent', color: '#b9c9ed' }}>Forgot password?</button>}
-      <button type="button" onClick={() => { setAuthMode(authMode === 'register' ? 'login' : 'register'); setAuthError(''); }} style={{ width: '100%', marginTop: 14, padding: 10, border: 0, background: 'transparent', color: '#b9c9ed' }}>{authMode === 'register' ? 'Already registered? Sign in' : 'New to PostPilot? Create an account'}</button>
+      <button type="button" onClick={() => { setAuthMode(authMode === 'register' || authMode === 'forgot' || authMode === 'reset' ? 'login' : 'register'); setAuthError(''); setAuthNotice(''); }} style={{ width: '100%', marginTop: 14, padding: 10, border: 0, background: 'transparent', color: '#b9c9ed' }}>{authMode === 'register' || authMode === 'forgot' || authMode === 'reset' ? 'Back to sign in' : 'New to PostPilot? Create an account'}</button>
     </form>
   </main>;
   const title = NAV.find((n) => n.id === page)?.label || 'Overview';
