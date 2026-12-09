@@ -15,7 +15,7 @@ export default function App() {
   const [editing, setEditing] = useState(null);
   const [notice, setNotice] = useState('');
   const [form, setForm] = useState({ title: '', body: '', platforms: ['linkedin'] });
-  useEffect(() => { localStorage.setItem(KEY, JSON.stringify(drafts)); }, [drafts]);
+  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(drafts)); } catch { setNotice('Browser storage is unavailable. Your latest changes may not persist.'); } }, [drafts]);
   const visible = useMemo(() => drafts.filter((d) => (filter === 'all' || d.platforms.includes(filter)) && (`${d.title} ${d.body}`).toLowerCase().includes(search.trim().toLowerCase())), [drafts, filter, search]);
   function newDraft() { setEditing(null); setForm({ title: '', body: '', platforms: ['linkedin'] }); setEditor(true); }
   function editDraft(d) { setEditing(d.id); setForm({ title: d.title, body: d.body, platforms: [...d.platforms] }); setEditor(true); }
