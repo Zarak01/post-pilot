@@ -6,7 +6,7 @@ PostPilot is being built as a centralized workspace for creating and adapting so
 
 ## Project status
 
-**Current phase: Phase 1 — foundation in progress.** The repository now contains the initial React/Vite frontend shell, Express API health endpoint, worker placeholder, shared platform/status constants, Prisma schema, environment template and workspace structure. Dependencies and database commands are declared, but installation, Prisma client generation, migrations, database/Redis connectivity, builds and tests have not been verified. No live social connection, AI generation, scheduled publishing or deployment is claimed.
+**Current phase: account and content foundation.** Verified in the development workspace: API health/database connectivity, account registration and login, PostgreSQL-backed draft creation/editing/deletion, frontend production build, and a frontend-to-API development proxy. Account profile fields and password-reset endpoints/UI have been implemented in source but still require migration, rebuild and end-to-end verification. Password-reset email delivery requires Resend configuration (`RESEND_API_KEY`, `EMAIL_FROM`, and the public frontend `WEB_URL`). Social OAuth, AI generation, scheduling, background publishing and production deployment are not yet implemented or verified.
 
 ## Product direction
 
