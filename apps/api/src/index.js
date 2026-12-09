@@ -17,7 +17,13 @@ const webDistDirectory = resolve(currentDirectory, '../../web/dist');
 app.disable('x-powered-by');
 app.use((request, response, next) => {
   const origin = request.headers.origin;
-  if (origin && origin !== allowedOrigin) {
+  let originHost = '';
+  try {
+    originHost = origin ? new URL(origin).host : '';
+  } catch {
+    originHost = '';
+  }
+  if (origin && origin !== allowedOrigin && originHost !== request.get('host')) {
     return response.status(403).json({ error: { code: 'ORIGIN_NOT_ALLOWED', message: 'Request origin is not allowed.' } });
   }
   if (origin) {
