@@ -84,3 +84,17 @@
 .schedule-controls-priority .schedule-input{min-height:44px;font-size:13px}
 .schedule-controls-priority>small{font-size:10px;color:#a5b6d2}
 @media(max-width:760px){.editor-modal{max-height:calc(100dvh - 20px);padding:16px}.schedule-controls-priority{margin-top:10px;padding:13px}}
+
+/* Publishing history and notification center */
+.history-page{display:grid;gap:18px}
+.history-panel{min-width:0}
+.history-list,.notification-list{display:grid}
+.history-row,.notification-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 20px;border-top:1px solid #202c41}
+.history-row>div,.notification-row>div{display:grid;min-width:0;gap:5px}
+.history-row strong,.notification-row strong{color:#e1e9f6;font-size:12px}
+.history-row span,.notification-row p{margin:0;color:#8998af;font-size:10px;line-height:1.6}
+.history-row small,.notification-row small{color:#71819a;font-size:9px}
+.notification-row.unread{background:#17243a}
+.notification-row.unread strong{color:#cbdcff}
+.history-error{color:#ff9c9c;font-size:11px}
+@media(max-width:760px){.history-row,.notification-row{align-items:flex-start;flex-wrap:wrap;padding:13px}.history-row>div,.notification-row>div{flex:1 1 100%}.notification-row .secondary-button{margin-left:auto}}
