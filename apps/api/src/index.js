@@ -9,7 +9,7 @@ app.use(express.json({ limit: '1mb' }));
 
 app.get('/api/v1/health', async (_request, response) => {
   try {
-    await prisma.$queryRawSELECT 1;
+    await prisma.$queryRaw`SELECT 1`;
     response.status(200).json({
       status: 'ok',
       service: 'postpilot-api',
