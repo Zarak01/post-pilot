@@ -15,6 +15,7 @@ export default function App() {
   const [authForm, setAuthForm] = useState({ firstName: '', lastName: '', email: '', password: '' });
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState('');
+  const [authNotice, setAuthNotice] = useState('');
   const [page, setPage] = useState('overview');
   const [filter, setFilter] = useState('all');
   const [search, setSearch] = useState('');
@@ -51,7 +52,7 @@ export default function App() {
     return () => { active = false; };
   }, []);
   async function submitAuth(event) {
-    event.preventDefault(); setAuthBusy(true); setAuthError('');
+    event.preventDefault(); setAuthBusy(true); setAuthError(''); setAuthNotice('');
     try {
       const endpoint = authMode === 'forgot' ? 'forgot-password' : authMode === 'reset' ? 'reset-password' : authMode;
       const payload = authMode === 'forgot' ? { email: authForm.email } : authMode === 'reset' ? { token: resetToken, password: authForm.password } : authForm;
@@ -61,8 +62,8 @@ export default function App() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error?.message || 'Authentication failed.');
-      if (authMode === 'forgot') { setNotice(data.message); setAuthMode('login'); }
-      else if (authMode === 'reset') { setNotice(data.message); setAuthMode('login'); window.history.replaceState({}, '', window.location.pathname); setAuthForm((v) => ({ ...v, password: '' })); }
+      if (authMode === 'forgot') { setAuthNotice(data.message); setAuthMode('login'); }
+      else if (authMode === 'reset') { setAuthNotice(data.message); setAuthMode('login'); window.history.replaceState({}, '', window.location.pathname); setAuthForm((v) => ({ ...v, password: '' })); }
       else { setUser(data.user); await loadServerDrafts(); }
     } catch (error) { setAuthError(error.message || 'Could not connect.'); }
     finally { setAuthBusy(false); }
@@ -154,7 +155,7 @@ export default function App() {
       <label style={{ display: 'block', marginTop: 22 }}>Email<input type="email" required autoComplete="email" value={authForm.email} onChange={(e) => setAuthForm((v) => ({ ...v, email: e.target.value }))} style={{ display: 'block', boxSizing: 'border-box', width: '100%', marginTop: 8, padding: 13, borderRadius: 8, border: '1px solid #43516d', background: '#0b1222', color: '#fff' }} /></label>
       {authMode !== 'forgot' && <label style={{ display: 'block', marginTop: 16 }}>Password<input type="password" required minLength={authMode === 'register' || authMode === 'reset' ? 12 : 1} autoComplete={authMode === 'login' ? 'current-password' : 'new-password'} value={authForm.password} onChange={(e) => setAuthForm((v) => ({ ...v, password: e.target.value }))} style={{ display: 'block', boxSizing: 'border-box', width: '100%', marginTop: 8, padding: 13, borderRadius: 8, border: '1px solid #43516d', background: '#0b1222', color: '#fff' }} /></label>}
       {(authMode === 'register' || authMode === 'reset') && <small style={{ display: 'block', color: '#aab6cc', marginTop: 8 }}>Use at least 12 characters.</small>}
-      {authError && <p role="alert" style={{ color: '#ff9c9c' }}>{authError}</p>}
+      {authError && <p role="alert" style={{ color: '#ff9c9c' }}>{authError}</p>}{authNotice && <p role="status" style={{ color: '#a8d9b5' }}>{authNotice}</p>}
       <button disabled={authBusy} type="submit" style={{ width: '100%', marginTop: 22, padding: 14, border: 0, borderRadius: 9, background: '#7898e8', color: '#081124', fontWeight: 700 }}>{authBusy ? 'Please wait…' : authMode === 'login' ? 'Sign in' : authMode === 'register' ? 'Create account' : authMode === 'forgot' ? 'Send reset link' : 'Update password'}</button>
       {authMode === 'login' && <button type="button" onClick={() => { setAuthMode('forgot'); setAuthError(''); }} style={{ width: '100%', marginTop: 12, padding: 8, border: 0, background: 'transparent', color: '#b9c9ed' }}>Forgot password?</button>}
       <button type="button" onClick={() => { setAuthMode(authMode === 'register' ? 'login' : 'register'); setAuthError(''); }} style={{ width: '100%', marginTop: 14, padding: 10, border: 0, background: 'transparent', color: '#b9c9ed' }}>{authMode === 'register' ? 'Already registered? Sign in' : 'New to PostPilot? Create an account'}</button>
