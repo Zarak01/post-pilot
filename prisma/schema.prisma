@@ -15,6 +15,7 @@ model User {
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
   socialAccounts SocialAccount[]
+  sessions       Session[]
   posts          Post[]
   notifications  Notification[]
   activityLogs   ActivityLog[]
