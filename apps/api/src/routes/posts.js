@@ -111,6 +111,14 @@ router.patch('/:id/schedule', async (request, response, next) => {
           metadata: { scheduledAt: scheduledDate.toISOString(), timezone }
         }
       });
+      await tx.notification.create({
+        data: {
+          userId: request.user.id,
+          type: 'POST_SCHEDULED',
+          title: 'Post scheduled',
+          message: (updated.title || 'Your post') + ' is scheduled for ' + scheduledDate.toISOString() + ' (' + timezone + ').'
+        }
+      });
       return updated;
     });
     return response.json({ post, message: 'Schedule saved. Automatic publishing is not active yet.' });
@@ -137,6 +145,9 @@ router.patch('/:id/unschedule', async (request, response, next) => {
       });
       await tx.activityLog.create({
         data: { userId: request.user.id, action: 'POST_UNSCHEDULED', entity: 'Post', entityId: existing.id }
+      });
+      await tx.notification.create({
+        data: { userId: request.user.id, type: 'POST_UNSCHEDULED', title: 'Schedule cancelled', message: (updated.title || 'Your post') + ' was returned to drafts.' }
       });
       return updated;
     });
