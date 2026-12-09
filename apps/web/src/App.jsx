@@ -33,7 +33,9 @@ export default function App() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [historyBusy, setHistoryBusy] = useState(false);
   const [historyError, setHistoryError] = useState('');
-  const [form, setForm] = useState({ title: '', body: '', platforms: ['linkedin'] });\n  const [scheduleAt, setScheduleAt] = useState('');\n  const [scheduleTimezone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
+  const [form, setForm] = useState({ title: '', body: '', platforms: ['linkedin'] });
+  const [scheduleAt, setScheduleAt] = useState('');
+  const [scheduleTimezone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
   const titleInputRef = useRef(null);
   const previousFocusRef = useRef(null);
   async function loadServerDrafts() {
