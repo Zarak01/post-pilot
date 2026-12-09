@@ -4,7 +4,7 @@ const KEY = 'postpilot.drafts.v1';
 const PLATFORMS = [{ id: 'linkedin', name: 'LinkedIn', mark: 'in' }, { id: 'instagram', name: 'Instagram', mark: '◎' }, { id: 'facebook', name: 'Facebook', mark: 'f' }, { id: 'x', name: 'X', mark: '𝕏' }];
 const NAV = [{ id: 'overview', label: 'Overview' }, { id: 'content', label: 'Content' }, { id: 'calendar', label: 'Calendar' }, { id: 'history', label: 'Publishing history' }, { id: 'accounts', label: 'Social accounts' }];
 function loadDrafts() { try { const value = JSON.parse(localStorage.getItem(KEY) || '[]'); if (!Array.isArray(value)) return []; return value.filter((d) => d && typeof d.id === 'string' && typeof d.body === 'string' && Array.isArray(d.platforms)).map((d) => ({ ...d, title: typeof d.title === 'string' ? d.title : 'Untitled draft', platforms: d.platforms.filter((id) => PLATFORMS.some((p) => p.id === id)) })); } catch { return []; } }
-function dateLabel(value) { return value ? new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(value)) : 'No date'; }
+function dateLabel(value) { if (!value) return 'No date'; const date = new Date(value); return Number.isNaN(date.getTime()) ? 'Unknown date' : new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric' }).format(date); }
 
 export default function App() {
   const [drafts, setDrafts] = useState(loadDrafts);
