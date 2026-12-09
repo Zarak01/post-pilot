@@ -1,4 +1,5 @@
 import express from 'express';
+import { prisma } from './lib/prisma.js';
 
 const app = express();
 const port = Number(process.env.PORT) || 4000;
