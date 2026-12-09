@@ -3,6 +3,8 @@ import { prisma } from './lib/prisma.js';
 import authRoutes from './routes/auth.js';
 import postRoutes from './routes/posts.js';
 import socialAccountRoutes from './routes/social-accounts.js';
+import historyRoutes from './routes/history.js';
+import notificationRoutes from './routes/notifications.js';
 
 const app = express();
 const port = Number(process.env.PORT) || 4000;
@@ -50,6 +52,8 @@ app.get('/api/v1/health', async (_request, response) => {
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/posts', postRoutes);
 app.use('/api/v1/social-accounts', socialAccountRoutes);
+app.use('/api/v1/history', historyRoutes);
+app.use('/api/v1/notifications', notificationRoutes);
 
 app.use((_request, response) => {
   response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found.' } });
