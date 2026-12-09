@@ -7,12 +7,23 @@ const port = Number(process.env.PORT) || 4000;
 app.disable('x-powered-by');
 app.use(express.json({ limit: '1mb' }));
 
-app.get('/api/v1/health', (_request, response) => {
-  response.status(200).json({
-    status: 'ok',
-    service: 'postpilot-api',
-    timestamp: new Date().toISOString()
-  });
+app.get('/api/v1/health', async (_request, response) => {
+  try {
+    await prisma.$queryRawSELECT 1;
+    response.status(200).json({
+      status: 'ok',
+      service: 'postpilot-api',
+      checks: { database: 'ok' },
+      timestamp: new Date().toISOString()
+    });
+  } catch {
+    response.status(503).json({
+      status: 'error',
+      service: 'postpilot-api',
+      checks: { database: 'unavailable' },
+      timestamp: new Date().toISOString()
+    });
+  }
 });
 
 app.use((_request, response) => {
