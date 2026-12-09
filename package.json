@@ -17,7 +17,9 @@
     "test": "npm run test --workspaces --if-present",
     "format:check": "prettier --check .",
     "db:generate": "prisma generate",
-    "db:migrate:dev": "prisma migrate dev"
+    "db:migrate:dev": "prisma migrate dev",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:status": "prisma migrate status"
   },
   "devDependencies": {
     "concurrently": "^9.2.1",
