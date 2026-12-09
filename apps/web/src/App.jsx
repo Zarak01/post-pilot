@@ -15,14 +15,21 @@ export default function App() {
   const [editing, setEditing] = useState(null);
   const [notice, setNotice] = useState('');
   const [form, setForm] = useState({ title: '', body: '', platforms: ['linkedin'] });
+  const titleInputRef = useRef(null);
+  const previousFocusRef = useRef(null);
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(drafts)); } catch { setNotice('Browser storage is unavailable. Your latest changes may not persist.'); } }, [drafts]);
   useEffect(() => {
     if (!editor) return;
+    previousFocusRef.current = document.activeElement;
+    titleInputRef.current?.focus();
     function handleKeyDown(event) {
       if (event.key === 'Escape') setEditor(false);
     }
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      previousFocusRef.current?.focus();
+    };
   }, [editor]);
   const visible = useMemo(() => drafts.filter((d) => (filter === 'all' || d.platforms.includes(filter)) && (`${d.title} ${d.body}`).toLowerCase().includes(search.trim().toLowerCase())), [drafts, filter, search]);
   function newDraft() { setEditing(null); setForm({ title: '', body: '', platforms: ['linkedin'] }); setEditor(true); }
