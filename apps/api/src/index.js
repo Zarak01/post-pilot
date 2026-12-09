@@ -1,4 +1,6 @@
 import express from 'express';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { prisma } from './lib/prisma.js';
 import authRoutes from './routes/auth.js';
 import postRoutes from './routes/posts.js';
@@ -9,6 +11,8 @@ import notificationRoutes from './routes/notifications.js';
 const app = express();
 const port = Number(process.env.PORT) || 4000;
 const allowedOrigin = process.env.WEB_URL || 'http://localhost:5173';
+const currentDirectory = dirname(fileURLToPath(import.meta.url));
+const webDistDirectory = resolve(currentDirectory, '../../web/dist');
 
 app.disable('x-powered-by');
 app.use((request, response, next) => {
@@ -54,6 +58,14 @@ app.use('/api/v1/posts', postRoutes);
 app.use('/api/v1/social-accounts', socialAccountRoutes);
 app.use('/api/v1/history', historyRoutes);
 app.use('/api/v1/notifications', notificationRoutes);
+
+app.use(express.static(webDistDirectory));
+app.use((request, response, next) => {
+  if (request.method === 'GET' && !request.path.startsWith('/api/')) {
+    return response.sendFile(resolve(webDistDirectory, 'index.html'));
+  }
+  next();
+});
 
 app.use((_request, response) => {
   response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Route not found.' } });
