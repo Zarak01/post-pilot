@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: postpilot
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install && npm run build --workspace @postpilot/web && npx prisma generate
+    startCommand: npx prisma migrate deploy && npm run start --workspace @postpilot/api
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: postpilot-db
+          property: connectionString
+
+databases:
+  - name: postpilot-db
+    plan: free
+    region: frankfurt
+    databaseName: postpilot_db_96jx
+    user: postpilot_db_96jx_user
+    postgresMajorVersion: "16"
