@@ -25,6 +25,16 @@ function validatePost(body) {
   return null;
 }
 
+function validTimezone(value) {
+  if (typeof value !== 'string' || value.length > 100) return false;
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 router.use(requireAuth);
 
 router.get('/', async (request, response, next) => {
@@ -56,6 +66,81 @@ router.post('/', async (request, response, next) => {
       include: { variants: true }
     });
     return response.status(201).json({ post });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+// Save a future publishing time. This records the schedule only; the worker and
+// official platform integrations must be configured before anything can publish.
+router.patch('/:id/schedule', async (request, response, next) => {
+  try {
+    const { scheduledAt, timezone } = request.body || {};
+    const scheduledDate = typeof scheduledAt === 'string' ? new Date(scheduledAt) : null;
+    if (!scheduledDate || Number.isNaN(scheduledDate.getTime()) || scheduledDate <= new Date()) {
+      return response.status(400).json({ error: { code: 'INVALID_SCHEDULE', message: 'Choose a valid date and time in the future.' } });
+    }
+    if (!validTimezone(timezone)) {
+      return response.status(400).json({ error: { code: 'INVALID_TIMEZONE', message: 'Choose a valid time zone.' } });
+    }
+
+    const existing = await prisma.post.findFirst({
+      where: { id: request.params.id, userId: request.user.id },
+      include: { variants: true }
+    });
+    if (!existing) return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Post not found.' } });
+    if (!existing.variants.length) {
+      return response.status(400).json({ error: { code: 'NO_TARGETS', message: 'Choose at least one platform before scheduling this post.' } });
+    }
+    if (!['DRAFT', 'SCHEDULED'].includes(existing.status)) {
+      return response.status(409).json({ error: { code: 'INVALID_STATUS', message: 'Only drafts or scheduled posts can be changed.' } });
+    }
+
+    const post = await prisma.$transaction(async (tx) => {
+      const updated = await tx.post.update({
+        where: { id: existing.id },
+        data: { status: 'SCHEDULED', scheduledAt: scheduledDate, timezone },
+        include: { variants: true }
+      });
+      await tx.activityLog.create({
+        data: {
+          userId: request.user.id,
+          action: 'POST_SCHEDULED',
+          entity: 'Post',
+          entityId: existing.id,
+          metadata: { scheduledAt: scheduledDate.toISOString(), timezone }
+        }
+      });
+      return updated;
+    });
+    return response.json({ post, message: 'Schedule saved. Automatic publishing is not active yet.' });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.patch('/:id/unschedule', async (request, response, next) => {
+  try {
+    const existing = await prisma.post.findFirst({
+      where: { id: request.params.id, userId: request.user.id },
+      select: { id: true, status: true }
+    });
+    if (!existing) return response.status(404).json({ error: { code: 'NOT_FOUND', message: 'Post not found.' } });
+    if (existing.status !== 'SCHEDULED') {
+      return response.status(409).json({ error: { code: 'NOT_SCHEDULED', message: 'This post is not currently scheduled.' } });
+    }
+    const post = await prisma.$transaction(async (tx) => {
+      const updated = await tx.post.update({
+        where: { id: existing.id },
+        data: { status: 'DRAFT', scheduledAt: null },
+        include: { variants: true }
+      });
+      await tx.activityLog.create({
+        data: { userId: request.user.id, action: 'POST_UNSCHEDULED', entity: 'Post', entityId: existing.id }
+      });
+      return updated;
+    });
+    return response.json({ post, message: 'Post returned to drafts.' });
   } catch (error) {
     return next(error);
   }
