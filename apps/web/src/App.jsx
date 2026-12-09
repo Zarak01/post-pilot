@@ -10,7 +10,8 @@ export default function App() {
   const [drafts, setDrafts] = useState([]);
   const [user, setUser] = useState(null);
   const [checkingSession, setCheckingSession] = useState(true);
-  const [authMode, setAuthMode] = useState('login');
+  const [resetToken] = useState(() => new URLSearchParams(window.location.search).get('resetToken'));
+  const [authMode, setAuthMode] = useState(() => resetToken ? 'reset' : 'login');
   const [authForm, setAuthForm] = useState({ firstName: '', lastName: '', email: '', password: '' });
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState('');
@@ -52,13 +53,17 @@ export default function App() {
   async function submitAuth(event) {
     event.preventDefault(); setAuthBusy(true); setAuthError('');
     try {
-      const response = await fetch('/api/v1/auth/' + authMode, {
+      const endpoint = authMode === 'forgot' ? 'forgot-password' : authMode === 'reset' ? 'reset-password' : authMode;
+      const payload = authMode === 'forgot' ? { email: authForm.email } : authMode === 'reset' ? { token: resetToken, password: authForm.password } : authForm;
+      const response = await fetch('/api/v1/auth/' + endpoint, {
         method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(authForm)
+        body: JSON.stringify(payload)
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error?.message || 'Authentication failed.');
-      setUser(data.user); await loadServerDrafts();
+      if (authMode === 'forgot') { setNotice(data.message); setAuthMode('login'); }
+      else if (authMode === 'reset') { setNotice(data.message); setAuthMode('login'); window.history.replaceState({}, '', window.location.pathname); setAuthForm((v) => ({ ...v, password: '' })); }
+      else { setUser(data.user); await loadServerDrafts(); }
     } catch (error) { setAuthError(error.message || 'Could not connect.'); }
     finally { setAuthBusy(false); }
   }
@@ -140,18 +145,19 @@ export default function App() {
   if (!user) return <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24, background: '#0b1020', color: '#fff', fontFamily: 'sans-serif' }}>
     <form onSubmit={submitAuth} style={{ width: 'min(100%, 420px)', padding: 32, border: '1px solid #29344d', borderRadius: 18, background: '#121b30' }}>
       <div style={{ color: '#91a9d7', letterSpacing: 3, fontSize: 12 }}>POSTPILOT</div>
-      <h1 style={{ margin: '12px 0 8px' }}>{authMode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
+      <h1 style={{ margin: '12px 0 8px' }}>{authMode === 'login' ? 'Welcome back' : authMode === 'register' ? 'Create your account' : authMode === 'forgot' ? 'Reset your password' : 'Choose a new password'}</h1>
       <p style={{ color: '#aab6cc', lineHeight: 1.5 }}>Sign in to keep your content drafts synced to your account.</p>
       {authMode === 'register' && <>
         <label style={{ display: 'block', marginTop: 22 }}>First name<input type="text" required maxLength={80} autoComplete="given-name" value={authForm.firstName} onChange={(e) => setAuthForm((v) => ({ ...v, firstName: e.target.value }))} style={{ display: 'block', boxSizing: 'border-box', width: '100%', marginTop: 8, padding: 13, borderRadius: 8, border: '1px solid #43516d', background: '#0b1222', color: '#fff' }} /></label>
         <label style={{ display: 'block', marginTop: 16 }}>Surname<input type="text" required maxLength={80} autoComplete="family-name" value={authForm.lastName} onChange={(e) => setAuthForm((v) => ({ ...v, lastName: e.target.value }))} style={{ display: 'block', boxSizing: 'border-box', width: '100%', marginTop: 8, padding: 13, borderRadius: 8, border: '1px solid #43516d', background: '#0b1222', color: '#fff' }} /></label>
       </>}
       <label style={{ display: 'block', marginTop: 22 }}>Email<input type="email" required autoComplete="email" value={authForm.email} onChange={(e) => setAuthForm((v) => ({ ...v, email: e.target.value }))} style={{ display: 'block', boxSizing: 'border-box', width: '100%', marginTop: 8, padding: 13, borderRadius: 8, border: '1px solid #43516d', background: '#0b1222', color: '#fff' }} /></label>
-      <label style={{ display: 'block', marginTop: 16 }}>Password<input type="password" required minLength={authMode === 'register' ? 12 : 1} autoComplete={authMode === 'login' ? 'current-password' : 'new-password'} value={authForm.password} onChange={(e) => setAuthForm((v) => ({ ...v, password: e.target.value }))} style={{ display: 'block', boxSizing: 'border-box', width: '100%', marginTop: 8, padding: 13, borderRadius: 8, border: '1px solid #43516d', background: '#0b1222', color: '#fff' }} /></label>
-      {authMode === 'register' && <small style={{ display: 'block', color: '#aab6cc', marginTop: 8 }}>Use at least 12 characters.</small>}
+      {authMode !== 'forgot' && <label style={{ display: 'block', marginTop: 16 }}>Password<input type="password" required minLength={authMode === 'register' || authMode === 'reset' ? 12 : 1} autoComplete={authMode === 'login' ? 'current-password' : 'new-password'} value={authForm.password} onChange={(e) => setAuthForm((v) => ({ ...v, password: e.target.value }))} style={{ display: 'block', boxSizing: 'border-box', width: '100%', marginTop: 8, padding: 13, borderRadius: 8, border: '1px solid #43516d', background: '#0b1222', color: '#fff' }} /></label>}
+      {(authMode === 'register' || authMode === 'reset') && <small style={{ display: 'block', color: '#aab6cc', marginTop: 8 }}>Use at least 12 characters.</small>}
       {authError && <p role="alert" style={{ color: '#ff9c9c' }}>{authError}</p>}
-      <button disabled={authBusy} type="submit" style={{ width: '100%', marginTop: 22, padding: 14, border: 0, borderRadius: 9, background: '#7898e8', color: '#081124', fontWeight: 700 }}>{authBusy ? 'Please wait…' : authMode === 'login' ? 'Sign in' : 'Create account'}</button>
-      <button type="button" onClick={() => { setAuthMode(authMode === 'login' ? 'register' : 'login'); setAuthError(''); }} style={{ width: '100%', marginTop: 14, padding: 10, border: 0, background: 'transparent', color: '#b9c9ed' }}>{authMode === 'login' ? 'New to PostPilot? Create an account' : 'Already registered? Sign in'}</button>
+      <button disabled={authBusy} type="submit" style={{ width: '100%', marginTop: 22, padding: 14, border: 0, borderRadius: 9, background: '#7898e8', color: '#081124', fontWeight: 700 }}>{authBusy ? 'Please wait…' : authMode === 'login' ? 'Sign in' : authMode === 'register' ? 'Create account' : authMode === 'forgot' ? 'Send reset link' : 'Update password'}</button>
+      {authMode === 'login' && <button type="button" onClick={() => { setAuthMode('forgot'); setAuthError(''); }} style={{ width: '100%', marginTop: 12, padding: 8, border: 0, background: 'transparent', color: '#b9c9ed' }}>Forgot password?</button>}
+      <button type="button" onClick={() => { setAuthMode(authMode === 'register' ? 'login' : 'register'); setAuthError(''); }} style={{ width: '100%', marginTop: 14, padding: 10, border: 0, background: 'transparent', color: '#b9c9ed' }}>{authMode === 'register' ? 'Already registered? Sign in' : 'New to PostPilot? Create an account'}</button>
     </form>
   </main>;
   const title = NAV.find((n) => n.id === page)?.label || 'Overview';
