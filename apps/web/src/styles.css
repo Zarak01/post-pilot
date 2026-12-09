@@ -16,3 +16,31 @@
 .profile-input:focus{outline:0;border-color:#7899eb;box-shadow:0 0 0 3px #7899eb20}
 .profile-input:disabled{opacity:.7;cursor:not-allowed}
 .profile-form .primary-button{width:100%;min-height:44px}
+
+/* Social account management */
+.accounts-page{width:100%}
+.accounts-notice{padding:16px 18px;border:1px solid #34496d;border-radius:10px;background:#14233b;color:#d5e2fa}
+.accounts-notice strong{font-size:12px}
+.accounts-notice p{margin:6px 0 0;color:#91a3bf;font-size:11px;line-height:1.7}
+.social-account-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.social-account-card{min-width:0;padding:19px;border:1px solid #293751;border-radius:11px;background:linear-gradient(145deg,#141f34,#10192b)}
+.social-account-top{display:flex;align-items:center;justify-content:space-between}
+.account-status{padding:5px 8px;border:1px solid #414c60;border-radius:20px;color:#9ca9bd;font-size:9px}
+.account-status.connected{border-color:#315b4b;background:#172c27;color:#9bd5b5}
+.social-account-card h2{margin:15px 0 6px;color:#e8edf7;font:650 16px Manrope}
+.account-description{min-height:35px;margin:0;color:#8796ad;font-size:11px;line-height:1.6}
+.connect-placeholder{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:39px;margin-top:15px;padding:8px 10px;border:1px solid #34435d;border-radius:7px;background:#17243a;color:#9cabc2;font-size:10px;text-align:left}
+.connect-placeholder:disabled{cursor:not-allowed;opacity:.8}
+.connect-placeholder span{color:#7588a9;font-size:9px}
+.connected-account-list{display:grid;gap:10px;min-height:35px}
+.connected-account{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #2b3b54;border-radius:8px;background:#0e1829}
+.connected-account strong,.connected-account small{display:block;overflow-wrap:anywhere}
+.connected-account strong{color:#dce5f4;font-size:10px}
+.connected-account small{margin-top:4px;color:#8291a8;font-size:9px}
+.disconnect-button{flex:0 0 auto;padding:6px 8px;border:1px solid #69404b;border-radius:6px;background:#2b1b27;color:#e6a5b1;font-size:9px}
+.disconnect-button:disabled{opacity:.5;cursor:not-allowed}
+.accounts-footnote{margin-top:17px;color:#7888a0;font-size:10px;line-height:1.7}
+.accounts-loading,.account-message{font-size:11px;line-height:1.6}
+.account-message.error{color:#ff9c9c}
+.account-message.success{color:#a8d9b5}
+@media(max-width:760px){.social-account-grid{grid-template-columns:1fr}.social-account-card{padding:16px}}
