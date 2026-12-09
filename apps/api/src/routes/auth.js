@@ -31,16 +31,18 @@ async function startSession(userId, response) {
 
 router.post('/register', authLimiter, async (request, response, next) => {
   try {
+    const firstName = typeof request.body?.firstName === 'string' ? request.body.firstName.trim() : '';
+    const lastName = typeof request.body?.lastName === 'string' ? request.body.lastName.trim() : '';
     const email = typeof request.body?.email === 'string' ? request.body.email.trim().toLowerCase() : '';
     const password = request.body?.password;
-    if (!validEmail(email) || typeof password !== 'string' || password.length < 12 || password.length > 128) {
-      return response.status(400).json({ error: { code: 'INVALID_INPUT', message: 'Provide a valid email and a password between 12 and 128 characters.' } });
+    if (!firstName || firstName.length > 80 || !lastName || lastName.length > 80 || !validEmail(email) || typeof password !== 'string' || password.length < 12 || password.length > 128) {
+      return response.status(400).json({ error: { code: 'INVALID_INPUT', message: 'Provide your first name, surname, a valid email, and a password between 12 and 128 characters.' } });
     }
 
     const passwordHash = await argon2.hash(password, passwordOptions);
     const user = await prisma.user.create({
-      data: { email, passwordHash },
-      select: { id: true, email: true, timezone: true }
+      data: { firstName, lastName, email, passwordHash },
+      select: { id: true, firstName: true, lastName: true, email: true, timezone: true }
     });
     await startSession(user.id, response);
     return response.status(201).json({ user });
@@ -67,13 +69,29 @@ router.post('/login', authLimiter, async (request, response, next) => {
     }
 
     await startSession(user.id, response);
-    return response.json({ user: { id: user.id, email: user.email, timezone: user.timezone } });
+    return response.json({ user: { id: user.id, firstName: user.firstName, lastName: user.lastName, email: user.email, timezone: user.timezone } });
   } catch (error) {
     return next(error);
   }
 });
 
 router.get('/me', requireAuth, (request, response) => response.json({ user: request.user }));
+
+router.patch('/profile', requireAuth, async (request, response, next) => {
+  try {
+    const firstName = typeof request.body?.firstName === 'string' ? request.body.firstName.trim() : '';
+    const lastName = typeof request.body?.lastName === 'string' ? request.body.lastName.trim() : '';
+    if (!firstName || firstName.length > 80 || !lastName || lastName.length > 80) {
+      return response.status(400).json({ error: { code: 'INVALID_INPUT', message: 'First name and surname are required (maximum 80 characters each).' } });
+    }
+    const user = await prisma.user.update({
+      where: { id: request.user.id },
+      data: { firstName, lastName },
+      select: { id: true, firstName: true, lastName: true, email: true, timezone: true }
+    });
+    return response.json({ user });
+  } catch (error) { return next(error); }
+});
 
 router.post('/logout', async (request, response, next) => {
   try {
