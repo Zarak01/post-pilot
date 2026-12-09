@@ -38,7 +38,7 @@ export async function requireAuth(request, response, next) {
 
     const session = await prisma.session.findUnique({
       where: { tokenHash: hashSessionToken(token) },
-      include: { user: { select: { id: true, email: true, timezone: true } } }
+      include: { user: { select: { id: true, firstName: true, lastName: true, email: true, timezone: true } } }
     });
 
     if (!session || session.expiresAt <= new Date()) {
