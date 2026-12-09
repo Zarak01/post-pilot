@@ -96,6 +96,15 @@ router.patch('/:id/schedule', async (request, response, next) => {
       return response.status(409).json({ error: { code: 'INVALID_STATUS', message: 'Only drafts or scheduled posts can be changed.' } });
     }
 
+    // Saving an unchanged schedule should not create duplicate activity or notifications.
+    const scheduleUnchanged = existing.status === 'SCHEDULED'
+      && existing.scheduledAt?.getTime() === scheduledDate.getTime()
+      && existing.timezone === timezone;
+    if (scheduleUnchanged) {
+      return response.json({ post: existing, message: 'This schedule is already saved. Automatic publishing is not active yet.' });
+    }
+
+    const isReschedule = existing.status === 'SCHEDULED';
     const post = await prisma.$transaction(async (tx) => {
       const updated = await tx.post.update({
         where: { id: existing.id },
@@ -105,7 +114,7 @@ router.patch('/:id/schedule', async (request, response, next) => {
       await tx.activityLog.create({
         data: {
           userId: request.user.id,
-          action: 'POST_SCHEDULED',
+          action: isReschedule ? 'POST_RESCHEDULED' : 'POST_SCHEDULED',
           entity: 'Post',
           entityId: existing.id,
           metadata: { scheduledAt: scheduledDate.toISOString(), timezone }
@@ -114,9 +123,9 @@ router.patch('/:id/schedule', async (request, response, next) => {
       await tx.notification.create({
         data: {
           userId: request.user.id,
-          type: 'POST_SCHEDULED',
-          title: 'Post scheduled',
-          message: (updated.title || 'Your post') + ' is scheduled for ' + scheduledDate.toISOString() + ' (' + timezone + ').'
+          type: isReschedule ? 'POST_RESCHEDULED' : 'POST_SCHEDULED',
+          title: isReschedule ? 'Post rescheduled' : 'Post scheduled',
+          message: (updated.title || 'Your post') + (isReschedule ? ' was rescheduled for ' : ' is scheduled for ') + scheduledDate.toISOString() + ' (' + timezone + ').'
         }
       });
       return updated;
