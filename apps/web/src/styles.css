@@ -44,3 +44,18 @@
 .account-message.error{color:#ff9c9c}
 .account-message.success{color:#a8d9b5}
 @media(max-width:760px){.social-account-grid{grid-template-columns:1fr}.social-account-card{padding:16px}}
+
+
+/* Content studio live preview */
+.post-preview{margin-top:22px;padding:15px;border:1px solid #2d3d58;border-radius:10px;background:#0e1829}
+.post-preview-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.post-preview-heading h3{margin:5px 0 0;color:#e8edf7;font:650 13px Manrope}
+.preview-count{color:#8798b4;font-size:10px;font-variant-numeric:tabular-nums}
+.preview-card{padding:15px;border:1px solid #33435d;border-radius:9px;background:#121e31}
+.preview-author{display:flex;align-items:center;gap:9px}
+.preview-author strong,.preview-author small{display:block}
+.preview-author strong{color:#e1e9f6;font-size:10px}
+.preview-author small{margin-top:3px;color:#8494ad;font-size:9px}
+.preview-title{display:block;margin-top:15px;color:#e8edf7;font-size:12px}
+.preview-content{margin:12px 0 0;color:#c4cfdf;font-size:11px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.preview-note{margin:10px 0 0;color:#75859e;font-size:9px;line-height:1.6}
