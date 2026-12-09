@@ -1,12 +1,20 @@
 import { randomBytes } from 'node:crypto';
 import express from 'express';
 import argon2 from 'argon2';
+import { rateLimit } from 'express-rate-limit';
 import { prisma } from '../lib/prisma.js';
 import { clearSessionCookie, hashSessionToken, requireAuth, sessionCookie } from '../middleware/auth.js';
 
 const router = express.Router();
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30;
 const passwordOptions = { type: argon2.argon2id, memoryCost: 19456, timeCost: 2, parallelism: 1 };
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { error: { code: 'RATE_LIMITED', message: 'Too many authentication attempts. Try again later.' } }
+});
 
 function validEmail(value) {
   return typeof value === 'string' && value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
@@ -21,7 +29,7 @@ async function startSession(userId, response) {
   response.setHeader('Set-Cookie', sessionCookie(token, SESSION_TTL_SECONDS));
 }
 
-router.post('/register', async (request, response, next) => {
+router.post('/register', authLimiter, async (request, response, next) => {
   try {
     const email = typeof request.body?.email === 'string' ? request.body.email.trim().toLowerCase() : '';
     const password = request.body?.password;
@@ -44,7 +52,7 @@ router.post('/register', async (request, response, next) => {
   }
 });
 
-router.post('/login', async (request, response, next) => {
+router.post('/login', authLimiter, async (request, response, next) => {
   try {
     const email = typeof request.body?.email === 'string' ? request.body.email.trim().toLowerCase() : '';
     const password = request.body?.password;
