@@ -76,3 +76,11 @@
 .calendar-post span{overflow:hidden;color:#8796ad;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
 .calendar-post small{color:#8da9e5;font-size:9px}
 @media(max-width:760px){.calendar-row{align-items:flex-start;flex-wrap:wrap}.calendar-post{flex-basis:calc(100% - 65px)}.calendar-row>.secondary-button{margin-left:62px}}
+
+/* Keep the scheduling control immediately visible and prominent on small screens. */
+.schedule-controls-priority{margin:14px 0 18px;padding:16px;border-color:#6688d2;background:linear-gradient(145deg,#1a2b49,#111e33);box-shadow:inset 3px 0 0 #82a6ff}
+.schedule-controls-priority .field-label{color:#dce7ff;font-size:12px;letter-spacing:.35px}
+.schedule-controls-priority .schedule-label{font-size:11px}
+.schedule-controls-priority .schedule-input{min-height:44px;font-size:13px}
+.schedule-controls-priority>small{font-size:10px;color:#a5b6d2}
+@media(max-width:760px){.editor-modal{max-height:calc(100dvh - 20px);padding:16px}.schedule-controls-priority{margin-top:10px;padding:13px}}
